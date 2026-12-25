@@ -48,7 +48,9 @@ Each open PR is sorted into one actionable bucket - this is the "notification re
 | **Waiting on others** | Out for review | `REVIEW_REQUIRED` / no review yet |
 | **Stale** | Idle ≥ 21 days | any active PR |
 
-The action feed is ranked by priority, then by how long the PR has sat idle.
+The action center includes every open PR and draft in the loaded snapshot. Search across titles, repositories, labels, PR numbers (`#42`) and the most recent review or comment author (`@alex`). Combine words to narrow the results. Repository and draft filters apply to every status count.
+
+The default order ranks by priority, then idle time. Choose **Longest idle**, **Fewest changes** (additions plus deletions), or **Newest first**. **Reset** clears all filters and restores priority order. Run `pnpm test` with Node 22.6+ to check these rules.
 
 ---
 

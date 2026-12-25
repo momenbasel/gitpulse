@@ -22,7 +22,7 @@ export default function SectionHeader({
   right?: ReactNode;
 }) {
   return (
-    <header className="flex items-center gap-2.5">
+    <header className="flex flex-wrap items-center gap-2.5">
       {icon && (
         <span className="grid shrink-0 place-items-center" style={{ color: iconColor }}>
           {icon}
@@ -32,7 +32,7 @@ export default function SectionHeader({
         {index}
         <span className="mx-1 text-fg-subtle/50">/</span>
       </span>
-      <h2 className="shrink-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg">
+      <h2 className="min-w-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg">
         {title}
       </h2>
       {hint && (
@@ -42,7 +42,7 @@ export default function SectionHeader({
       )}
       <span
         aria-hidden
-        className="mx-1 h-px min-w-4 flex-1 bg-border-muted"
+        className="mx-1 hidden h-px min-w-4 flex-1 bg-border-muted sm:block"
       />
       {right}
     </header>

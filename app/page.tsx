@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { activePulls } from "@/lib/triage";
 import { useDashboard } from "@/lib/useDashboard";
 import AuroraBackground from "@/components/AuroraBackground";
 import TopBar from "@/components/TopBar";
@@ -29,13 +30,15 @@ export default function Page() {
   if (error || !data) return <ErrorState message={error} />;
 
   const { profile, contributions, summary, triage } = data;
+  const active = activePulls(data.prs);
+  const repoCount = new Set(active.map((pr) => pr.repo)).size;
 
   const telemetry = [
     { icon: PullRequestIcon, label: "active", value: triage.activeTotal, color: "var(--color-accent)" },
     { icon: ZapIcon, label: "commits", value: contributions.commits, color: "var(--color-open)" },
     { icon: EyeIcon, label: "reviews", value: contributions.reviews, color: "var(--color-merged)" },
     { icon: AlertIcon, label: "issues", value: contributions.issues, color: "var(--color-attention)" },
-    { icon: ClockIcon, label: "oldest idle", value: triage.oldestActiveDays, suffix: "d", color: "var(--color-fg-muted)" },
+    { icon: ClockIcon, label: "oldest idle", value: active.reduce((max, pr) => Math.max(max, pr.idleDays), 0), suffix: "d", color: "var(--color-fg-muted)" },
   ];
 
   return (
@@ -54,7 +57,7 @@ export default function Page() {
           className="relative mb-10 mt-2"
         >
           <p className="label-caps">
-            GitHub pull-request triage — live instrument
+            GitHub pull-request triage
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.04] tracking-[-0.03em] sm:text-[3.4rem]">
             Your GitHub, <span className="text-accent">triaged</span>
@@ -64,8 +67,8 @@ export default function Page() {
             />
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-fg-muted">
-            {triage.activeTotal} open pull requests across {summary.reposTouched}{" "}
-            repositories — sorted into what needs you, not a wall of notifications.
+            {active.length} open pull {active.length === 1 ? "request" : "requests"} across {repoCount}{" "}
+            {repoCount === 1 ? "repository" : "repositories"}. Filter the queue below to choose your next review.
           </p>
 
           {/* Telemetry strip */}
@@ -98,16 +101,16 @@ export default function Page() {
         <div className="space-y-6">
           <StatCards summary={summary} contributions={contributions} prs={data.prs} />
 
-          <ActionCenter triage={triage} prs={data.prs} />
+          <ActionCenter prs={data.prs} />
 
           <ContributionGraph calendar={data.calendar} contributions={contributions} />
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ActivityTimeline timeline={data.timeline} />
             <ReviewDonut reviewBuckets={data.reviewBuckets} summary={summary} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <RepoBars topRepos={data.topRepos} />
             <RecentMerges merges={data.recentMerges} />
           </div>
